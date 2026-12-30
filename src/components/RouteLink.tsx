@@ -1,15 +1,13 @@
-import type { ReactNode } from "react";
+import type { AnchorHTMLAttributes } from "react";
 import { routeHref } from "../hooks/useRoute";
 
-type RouteLinkProps = {
+type RouteLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   to: string;
-  className?: string;
-  children: ReactNode;
 };
 
-export function RouteLink({ to, className, children }: RouteLinkProps) {
+export function RouteLink({ to, children, ...props }: RouteLinkProps) {
   return (
-    <a className={className} href={routeHref(to)}>
+    <a {...props} href={routeHref(to)}>
       {children}
     </a>
   );

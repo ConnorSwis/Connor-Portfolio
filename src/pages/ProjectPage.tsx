@@ -1,311 +1,187 @@
-import { useMemo } from "react";
-import { ErrorBoundary } from "../components/ErrorBoundary";
-import { RetroFrame } from "../components/RetroFrame";
+import { DemoVideo } from "../components/DemoVideo";
+import { Desktop } from "../components/Desktop";
+import { ExternalLink } from "../components/ExternalLink";
 import { RouteLink } from "../components/RouteLink";
-import { SectionFallback } from "../components/SectionFallback";
-import { projects, signalLabels } from "../server/portfolioData";
-import type { Project } from "../types/portfolio";
+import { Window } from "../components/Window";
+import { goToSection } from "../lib/sectionNavigation";
+import { projects } from "../server/portfolioData";
+import type { Project, ProjectExtendedContent } from "../types/portfolio";
 
-type ProjectPageProps = {
-  project: Project;
-  visitorCount: number;
-};
-
-export function ProjectPage({ project, visitorCount }: ProjectPageProps) {
-  const extendedContent = project.extendedContent;
-  const hasPipelineSummary = Boolean(extendedContent?.pipelineSummary?.length);
-  const hasComponentGroups = Boolean(extendedContent?.componentGroups?.length);
-  const hasFlows = Boolean(extendedContent?.flows?.length);
-  const hasApiSurface = Boolean(extendedContent?.apiSurface?.length);
-  const hasDeploymentNotes = Boolean(extendedContent?.deploymentNotes?.length);
-
-  const relatedProjects = useMemo(
-    () => projects.filter((item) => item.slug !== project.slug).slice(0, 3),
-    [project.slug],
-  );
+function List({ items, ordered }: { items: string[]; ordered?: boolean }) {
+  const Tag = ordered ? "ol" : "ul";
 
   return (
-    <RetroFrame
-      tickerText={`${project.title.toUpperCase()} :: ${project.status.toUpperCase()} :: ${project.timeline}`}
-      visitorCount={visitorCount}
-    >
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className={`retro-card project-hero signal-${project.signal}`}
-            message="Project overview failed to load."
-            title={project.title}
-          />
-        }
-        name="ProjectOverview"
-      >
-        <section className={`retro-card project-hero signal-${project.signal}`}>
-          <div className="project-hero-header">
-            <div className={`signal-dot signal-dot--${project.signal}`} />
-            <h1>{project.title}</h1>
-          </div>
-          <p className="project-tagline">{project.tagline}</p>
+    <Tag>
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </Tag>
+  );
+}
 
-          <div className="project-meta-bar">
-            <div className="meta-chip">
-              <span className="meta-chip-label">Status</span>
-              <span className="meta-chip-value">{project.status}</span>
-            </div>
-            <div className="meta-chip">
-              <span className="meta-chip-label">Timeline</span>
-              <span className="meta-chip-value">{project.timeline}</span>
-            </div>
-            <div className="meta-chip">
-              <span className="meta-chip-label">Signal</span>
-              <span className={`meta-chip-value meta-chip-signal--${project.signal}`}>
-                {signalLabels[project.signal]}
-              </span>
-            </div>
+function TechnicalDetails({ content }: { content: ProjectExtendedContent }) {
+  return (
+    <Window title="Technical details">
+      {content.overview && (
+        <>
+          <h3>System overview</h3>
+          <p>{content.overview}</p>
+        </>
+      )}
+      {content.pipelineSummary && (
+        <>
+          <h3>Pipeline</h3>
+          <List items={content.pipelineSummary} ordered />
+        </>
+      )}
+      {content.architectureDiagram && (
+        <>
+          <h3>Architecture diagram</h3>
+          <pre className="scroll-box" tabIndex={0}>
+            {content.architectureDiagram}
+          </pre>
+        </>
+      )}
+      {content.componentGroups && (
+        <>
+          <h3>Components</h3>
+          <div className="columns">
+            {content.componentGroups.map((group) => (
+              <div key={group.title}>
+                <h4>{group.title}</h4>
+                <List items={group.items} />
+              </div>
+            ))}
           </div>
+        </>
+      )}
+      {content.flows && (
+        <>
+          <h3>End-to-end flows</h3>
+          <div className="columns">
+            {content.flows.map((flow) => (
+              <div key={flow.title}>
+                <h4>{flow.title}</h4>
+                <List items={flow.steps} ordered />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {content.apiSurface && (
+        <>
+          <h3>Frontend API surface</h3>
+          <div
+            aria-label="API endpoints"
+            className="scroll-box api"
+            role="region"
+            tabIndex={0}
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Endpoint</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                {content.apiSurface.map((entry) => (
+                  <tr key={entry.endpoint}>
+                    <td>
+                      <code>{entry.endpoint}</code>
+                    </td>
+                    <td>{entry.purpose}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {content.deploymentNotes && (
+        <>
+          <h3>Deployment notes</h3>
+          <List items={content.deploymentNotes} />
+        </>
+      )}
+    </Window>
+  );
+}
 
-          <div className="project-link-bar">
-            <RouteLink className="project-btn" to="/">
-              Back to home
-            </RouteLink>
+export function ProjectPage({ project }: { project: Project }) {
+  const index = projects.indexOf(project);
+  const previous = projects[(index - 1 + projects.length) % projects.length];
+  const next = projects[(index + 1) % projects.length];
+
+  return (
+    <Desktop currentSection="projects">
+      <Window title="Project" titleAs="span">
+        <article className="project">
+          <h1>{project.title}</h1>
+          <p className="tagline">{project.tagline}</p>
+          <p className="muted">
+            {project.status}, {project.timeline}
+          </p>
+          <div className="actions">
             {project.liveUrl && (
-              <a
-                className="project-btn project-btn--primary"
-                href={project.liveUrl}
-                rel="noreferrer noopener"
-                target="_blank"
-              >
-                Live Demo
-              </a>
+              <ExternalLink className="btn btn-primary" href={project.liveUrl}>
+                Live site
+              </ExternalLink>
+            )}
+            {project.videoUrl && (
+              <ExternalLink className="btn" href={project.videoUrl}>
+                Demo video
+              </ExternalLink>
             )}
             {project.repoUrl && (
-              <a
-                className="project-btn"
-                href={project.repoUrl}
-                rel="noreferrer noopener"
-                target="_blank"
-              >
-                Source Code
-              </a>
+              <ExternalLink className="btn" href={project.repoUrl}>
+                Source
+              </ExternalLink>
             )}
+            <button
+              className="btn"
+              onClick={() => goToSection("projects")}
+              type="button"
+            >
+              All projects
+            </button>
           </div>
-        </section>
-      </ErrorBoundary>
 
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card"
-            message="Project detail content failed to load."
-            title="Project Details"
-          />
-        }
-        name="ProjectDetails"
-      >
-        <section className="retro-card project-summary-card">
+          {project.demo && <DemoVideo demo={project.demo} />}
+
           <h2>Summary</h2>
           <p>{project.summary}</p>
-        </section>
-
-        {extendedContent?.overview && (
-          <section className="retro-card project-summary-card">
-            <h2>System Overview</h2>
-            <p>{extendedContent.overview}</p>
-          </section>
-        )}
-
-        {hasPipelineSummary && (
-          <section className="retro-card project-highlights-card">
-            <h2>Pipeline Summary</h2>
-            <ol className="roadmap-list">
-              {extendedContent?.pipelineSummary?.map((step) => (
-                <li key={`${project.slug}-pipeline-${step}`}>{step}</li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {project.demoImage && (
-          <section className="retro-card project-demo-card">
-            <h2>Demo</h2>
-            <figure className="project-demo-figure">
-              <img
-                alt={project.demoImage.alt}
-                className="project-demo-image"
-                src={project.demoImage.src}
-              />
-              {project.demoImage.caption && (
-                <figcaption className="project-demo-caption">
-                  {project.demoImage.caption}
-                </figcaption>
-              )}
-            </figure>
-          </section>
-        )}
-
-        {extendedContent?.architectureDiagram && (
-          <section className="retro-card">
-            <h2>System Architecture</h2>
-            <pre className="architecture-diagram">
-              {extendedContent.architectureDiagram}
-            </pre>
-          </section>
-        )}
-
-        {hasComponentGroups && (
-          <section className="retro-card detail-grid">
-            {extendedContent?.componentGroups?.map((group) => (
-              <article key={`${project.slug}-components-${group.title}`}>
-                <h2>{group.title}</h2>
-                <ul>
-                  {group.items.map((item) => (
-                    <li key={`${project.slug}-${group.title}-${item}`}>{item}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </section>
-        )}
-
-        {hasFlows && (
-          <section className="retro-card">
-            <h2>End-to-End Flows</h2>
-            <div className="education-grid">
-              {extendedContent?.flows?.map((flow) => (
-                <article
-                  className="education-item"
-                  key={`${project.slug}-flow-${flow.title}`}
-                >
-                  <h3>{flow.title}</h3>
-                  <ol>
-                    {flow.steps.map((step) => (
-                      <li key={`${project.slug}-${flow.title}-${step}`}>{step}</li>
-                    ))}
-                  </ol>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {hasApiSurface && (
-          <section className="retro-card">
-            <h2>Frontend API Surface</h2>
-            <div className="retro-table-wrap">
-              <table className="retro-data-table project-api-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Endpoint</th>
-                    <th scope="col">Purpose</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {extendedContent?.apiSurface?.map((entry) => (
-                    <tr key={`${project.slug}-api-${entry.endpoint}`}>
-                      <td>
-                        <code>{entry.endpoint}</code>
-                      </td>
-                      <td>{entry.purpose}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-
-        {hasDeploymentNotes && (
-          <section className="retro-card project-roadmap-card">
-            <h2>Deployment + Practical Notes</h2>
-            <ul>
-              {extendedContent?.deploymentNotes?.map((note) => (
-                <li key={`${project.slug}-deploy-${note}`}>{note}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <div className="project-detail-split">
-          <section className="retro-card project-problem-card">
-            <div className="card-label">Problem</div>
-            <p>{project.problem}</p>
-          </section>
-          <section className="retro-card project-arch-card">
-            <div className="card-label">Architecture</div>
-            <p>{project.architecture}</p>
-          </section>
-        </div>
-
-        <section className="retro-card project-stack-card">
+          <h2>Problem</h2>
+          <p>{project.problem}</p>
+          <h2>How it works</h2>
+          <p>{project.architecture}</p>
           <h2>Stack</h2>
-          <div className="stack-pills">
+          <ul className="stack">
             {project.stack.map((item) => (
-              <span className="stack-pill" key={`${project.slug}-stack-${item}`}>
-                {item}
-              </span>
+              <li key={item}>{item}</li>
             ))}
-          </div>
-        </section>
+          </ul>
+          <h2>Highlights</h2>
+          <List items={project.highlights} />
+          <h2>Next steps</h2>
+          <List items={project.nextSteps} />
+        </article>
+      </Window>
 
-        <div className="project-detail-split">
-          <section className="retro-card project-highlights-card">
-            <h2>Highlights</h2>
-            <ul className="check-list">
-              {project.highlights.map((item) => (
-                <li key={`${project.slug}-hl-${item}`}>
-                  <span className="check-mark" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
+      {project.extendedContent && (
+        <TechnicalDetails content={project.extendedContent} />
+      )}
 
-          <section className="retro-card project-roadmap-card">
-            <h2>Next Steps</h2>
-            <ol className="roadmap-list">
-              {project.nextSteps.map((item) => (
-                <li key={`${project.slug}-next-${item}`}>
-                  {item}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-      </ErrorBoundary>
-
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card"
-            message="Related projects failed to load."
-            title="Related Projects"
-          />
-        }
-        name="ProjectRelated"
-      >
-        <section className="retro-card">
-          <h2>More Projects</h2>
-          <div className="related-grid">
-            {relatedProjects.map((related) => (
-              <article
-                className={`related-item signal-${related.signal}`}
-                key={related.slug}
-              >
-                <div className="related-header">
-                  <div className={`signal-dot signal-dot--${related.signal}`} />
-                  <h3>{related.title}</h3>
-                </div>
-                <p>{related.tagline}</p>
-                <RouteLink
-                  className="project-btn project-btn--small"
-                  to={`/projects/${related.slug}`}
-                >
-                  View project
-                </RouteLink>
-              </article>
-            ))}
-          </div>
-        </section>
-      </ErrorBoundary>
-    </RetroFrame>
+      <nav aria-label="More projects" className="pager">
+        <RouteLink className="btn" to={`/projects/${previous.slug}`}>
+          <span>Previous</span>
+          {previous.title}
+        </RouteLink>
+        <RouteLink className="btn" to={`/projects/${next.slug}`}>
+          <span>Next</span>
+          {next.title}
+        </RouteLink>
+      </nav>
+    </Desktop>
   );
 }
