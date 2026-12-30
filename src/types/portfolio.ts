@@ -1,7 +1,6 @@
-export type ProjectSignal = "cyan" | "amber" | "green" | "slate";
-
-export type ProjectDemoImage = {
+export type ProjectDemo = {
   src: string;
+  poster: string;
   alt: string;
   caption?: string;
 };
@@ -37,7 +36,6 @@ export type Project = {
   tagline: string;
   status: string;
   timeline: string;
-  signal: ProjectSignal;
   summary: string;
   problem: string;
   architecture: string;
@@ -46,13 +44,9 @@ export type Project = {
   nextSteps: string[];
   repoUrl?: string;
   liveUrl?: string;
-  demoImage?: ProjectDemoImage;
+  videoUrl?: string;
+  demo?: ProjectDemo;
   extendedContent?: ProjectExtendedContent;
-};
-
-export type SkillGroup = {
-  title: string;
-  skills: string[];
 };
 
 export type EducationEntry = {
@@ -78,5 +72,5 @@ export type TimelineEntry = {
   period: string;
   title: string;
   context: string;
-  timeline: Timeline[];
+  timeline?: Timeline[];
 };

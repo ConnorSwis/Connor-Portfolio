@@ -1,43 +1,104 @@
-@import "tailwindcss";
-
 :root {
-  font-family: "Times New Roman", Times, serif;
-  font-size: 16px;
-  line-height: 1.35;
+  --navy: #16307a;
+  --chrome: #e2e0d8;
+  --chrome-light: #ffffff;
+  --chrome-dark: #a19e93;
+  --paper: #fffdf6;
+  --ink: #14151a;
+  --muted: #55534c;
+  --link: #1a3ccc;
+  --accent: #ffe23d;
+
+  --font-display: "Jersey 15", Verdana, sans-serif;
+  --font-body: Verdana, Geneva, "DejaVu Sans", sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --bevel: inset 1px 1px 0 var(--chrome-light),
+    inset -1px -1px 0 var(--chrome-dark);
+  --bevel-pressed: inset 1px 1px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-light);
+  --menu-height: 48px;
+
+  font-family: var(--font-body);
+  font-size: 100%;
+  line-height: 1.6;
   font-synthesis: none;
-  text-rendering: optimizeSpeed;
+  color: var(--ink);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
+body {
   margin: 0;
-  min-height: 100%;
+  min-width: 320px;
+  font-size: 0.9375rem;
+  background-color: var(--navy);
+  /* A sparse field of single-colour pixel stars. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' shape-rendering='crispEdges'%3E%3Cg fill='%23fffdf6'%3E%3Cpath opacity='.45' d='M22 30h2v2h2v2h-2v2h-2v-2h-2v-2h2z'/%3E%3Cpath opacity='.3' d='M132 18h2v2h-2zM78 92h2v2h-2zM168 118h2v2h-2zM40 156h2v2h-2z'/%3E%3Cpath opacity='.18' d='M96 40h2v2h-2zM12 96h2v2h-2zM120 172h2v2h-2zM180 66h2v2h-2z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-body {
-  min-width: 320px;
-  color: #101010;
-  background-color: #02103f;
-  background-image:
-    radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.65) 0 1px, transparent 2px),
-    radial-gradient(circle at 77% 73%, rgba(255, 255, 255, 0.55) 0 1px, transparent 2px),
-    linear-gradient(145deg, #00154f 0%, #031f6e 45%, #002154 100%);
-  background-size: 110px 110px, 140px 140px, 100% 100%;
-  background-attachment: fixed;
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: clamp(3rem, 7vw, 5rem);
+  line-height: 0.95;
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: 1.875rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 0 0 16px;
+}
+
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding-left: 24px;
 }
 
 a {
-  color: inherit;
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 button,
 input,
-select,
 textarea {
   font: inherit;
   color: inherit;
@@ -47,12 +108,23 @@ button {
   cursor: pointer;
 }
 
-img {
-  display: block;
-  max-width: 100%;
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Programmatic focus targets: show nothing around whole regions. */
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 ::selection {
-  background: #ffeb75;
-  color: #001268;
+  background: var(--accent);
+  color: var(--ink);
 }

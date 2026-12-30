@@ -1,456 +1,193 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { ErrorBoundary } from "../components/ErrorBoundary";
-import { RetroFrame } from "../components/RetroFrame";
+import { Desktop } from "../components/Desktop";
+import { ExternalLink } from "../components/ExternalLink";
+import { Guestbook } from "../components/Guestbook";
+import { Portrait } from "../components/Portrait";
+import { ProjectBrowser } from "../components/ProjectBrowser";
 import { RouteLink } from "../components/RouteLink";
-import { SectionFallback } from "../components/SectionFallback";
-import {
-  education,
-  guestbookEntries,
-  timeline,
-  projects,
-  // skillGroups,
-} from "../server/portfolioData";
-import type { GuestbookEntry } from "../types/portfolio";
+import { Window } from "../components/Window";
+import { goToSection } from "../lib/sectionNavigation";
+import { education, timeline } from "../server/portfolioData";
 
-const guestbookStorageKey = "retro-guestbook-entries-v1";
+const email = "mailto:connorswislow@gmail.com";
+const linkedIn = "https://www.linkedin.com/in/connor-swislow";
+const gitHub = "https://github.com/ConnorSwis";
+const instagram = "https://www.instagram.com/connorswis/";
 
-const isGuestbookEntry = (value: unknown): value is GuestbookEntry => {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
+const workAreas = [
+  {
+    title: "Identity and Microsoft 365",
+    description:
+      "Making sure people have the right accounts, the right access, and working email and collaboration tools.",
+  },
+  {
+    title: "Networking and security",
+    description:
+      "Keeping sites and users connected, and keeping the wrong traffic and the wrong people out.",
+    link: {
+      label:
+        "At home: Cloudflare, a reverse proxy and a mesh VPN in my home lab",
+      to: "/projects/home-lab-platform",
+    },
+  },
+  {
+    title: "Servers, cloud and automation",
+    description:
+      "Running the systems other systems depend on, and scripting the work that shouldn't be done by hand twice.",
+    link: {
+      label: "At home: Docker services on a Raspberry Pi",
+      to: "/projects/home-lab-platform",
+    },
+  },
+];
 
-  const candidate = value as Record<string, unknown>;
+const newestFirst = [...timeline].reverse();
+
+export function HomePage() {
   return (
-    typeof candidate.handle === "string" && typeof candidate.note === "string"
-  );
-};
+    <Desktop>
+      <Window id="about" title="About Connor" titleAs="span">
+        <div className="about">
+          <Portrait />
+          <div>
+            <h1>Connor Swislow</h1>
+            <p>
+              I work in enterprise IT. My days cover identity and Microsoft
+              365, networking and security, and the servers, cloud services and
+              automation behind them.
+            </p>
+            <p>
+              I'm also finishing a computer science degree at Georgia State, and
+              I run a home lab that hosts several of the projects below.
+            </p>
+            <div className="actions">
+              <button
+                className="btn btn-primary"
+                onClick={() => goToSection("work")}
+                type="button"
+              >
+                See my work
+              </button>
+              <a className="btn" href={email}>
+                Email me
+              </a>
+              <ExternalLink className="btn" href={linkedIn}>
+                LinkedIn
+              </ExternalLink>
+              <ExternalLink className="btn" href={gitHub}>
+                GitHub
+              </ExternalLink>
+            </div>
+            <dl className="facts">
+              <dt>Role</dt>
+              <dd>Enterprise IT</dd>
+              <dt>Studying</dt>
+              <dd>B.S. Computer Science, Georgia State</dd>
+              <dt>Based in</dt>
+              <dd>Atlanta, Georgia</dd>
+            </dl>
+          </div>
+        </div>
+      </Window>
 
-const normalizeStoredGuestbook = (value: unknown): GuestbookEntry[] => {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value
-    .filter(isGuestbookEntry)
-    .map((entry) => ({
-      handle: entry.handle.trim() || "@anonymous",
-      note: entry.note.trim(),
-    }))
-    .filter((entry) => entry.note.length > 0)
-    .slice(0, 50);
-};
-
-const calculateAge = (
-  birthYear: number,
-  birthMonth: number,
-  birthDay: number,
-  referenceDate: Date = new Date(),
-): number => {
-  const monthIndex = birthMonth - 1;
-  const yearsSinceBirth = referenceDate.getFullYear() - birthYear;
-  const alreadyHadBirthday =
-    referenceDate.getMonth() > monthIndex ||
-    (referenceDate.getMonth() === monthIndex &&
-      referenceDate.getDate() >= birthDay);
-
-  return alreadyHadBirthday ? yearsSinceBirth : yearsSinceBirth - 1;
-};
-
-type HomePageProps = {
-  visitorCount: number;
-};
-
-export function HomePage({ visitorCount }: HomePageProps) {
-  const currentAge = calculateAge(2004, 9, 24);
-  const [photoMissing, setPhotoMissing] = useState<boolean>(false);
-  const [isPhotoHovered, setIsPhotoHovered] = useState<boolean>(false);
-  const [isPhotoPinned, setIsPhotoPinned] = useState<boolean>(false);
-  const [guestbookList, setGuestbookList] =
-    useState<GuestbookEntry[]>(guestbookEntries);
-  const [guestHandle, setGuestHandle] = useState<string>("");
-  const [guestMessage, setGuestMessage] = useState<string>("");
-  const [guestbookStatus, setGuestbookStatus] = useState<string>("");
-
-  useEffect(() => {
-    const hdImage = new Image();
-    hdImage.src = "/profile_hd.png";
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    try {
-      const stored = window.localStorage.getItem(guestbookStorageKey);
-
-      if (!stored) {
-        return;
-      }
-
-      const parsed = JSON.parse(stored) as unknown;
-      const normalized = normalizeStoredGuestbook(parsed);
-
-      if (normalized.length > 0) {
-        setGuestbookList(normalized);
-      }
-    } catch {
-      setGuestbookStatus("Local storage is unavailable in this browser.");
-    }
-  }, []);
-
-  const isHdPhotoActive = isPhotoHovered || isPhotoPinned;
-  const profilePhotoSrc = isHdPhotoActive
-    ? "/profile_hd.png"
-    : "/profile_retro.png";
-
-  const scrollToSection = (sectionId: string) => {
-    const section = document.getElementById(sectionId);
-
-    if (!section) {
-      return;
-    }
-
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleGuestbookSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const normalizedHandle = guestHandle.trim().replace(/^@+/, "");
-    const normalizedMessage = guestMessage.trim();
-
-    if (!normalizedHandle || !normalizedMessage) {
-      setGuestbookStatus("Need both a name and a message.");
-      return;
-    }
-
-    const nextEntry: GuestbookEntry = {
-      handle: `@${normalizedHandle.slice(0, 32)}`,
-      note: normalizedMessage.slice(0, 220),
-    };
-    const nextEntries = [nextEntry, ...guestbookList].slice(0, 50);
-
-    setGuestbookList(nextEntries);
-    setGuestHandle("");
-    setGuestMessage("");
-
-    try {
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(
-          guestbookStorageKey,
-          JSON.stringify(nextEntries),
-        );
-      }
-      setGuestbookStatus("Got it. Saved to this browser.");
-    } catch {
-      setGuestbookStatus("Saved, but local storage isn't available.");
-    }
-  };
-
-  return (
-    <RetroFrame
-      onJumpToSection={scrollToSection}
-      tickerText="WELCOME TO CONNOR'S SITE :: ENGINEERING, AUTOMATION, DATA PIPELINES, SELF-HOSTED SYSTEMS"
-      visitorCount={visitorCount}
-    >
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card hero-card"
-            id="top"
-            message="The profile section failed to load."
-            title="Profile"
-          />
-        }
-        name="HomeHero"
-      >
-        <section className="retro-card hero-card" id="top">
-          <h1>Connor's Portfolio</h1>
-          <p className="blink-text">THIS SITE IS ALWAYS UNDER CONSTRUCTION</p>
-          <p>
-            Welcome to my portfolio! Here you'll find information about my
-            background, projects, and interests.
-          </p>
-
-          <div className="hero-grid">
-            <div className="portrait-shell">
-              {!photoMissing && (
-                <img
-                  alt="Portrait of Connor Swislow"
-                  onBlur={() => setIsPhotoHovered(false)}
-                  onClick={() => setIsPhotoPinned((previous) => !previous)}
-                  onFocus={() => setIsPhotoHovered(true)}
-                  onError={() => setPhotoMissing(true)}
-                  onMouseEnter={() => setIsPhotoHovered(true)}
-                  onMouseLeave={() => setIsPhotoHovered(false)}
-                  src={profilePhotoSrc}
-                />
-              )}
-              {photoMissing && (
-                <div className="photo-fallback">
-                  <p>Photo unavailable</p>
-                </div>
+      <Window id="work" title="Work" titleAs="span">
+        <h2>Enterprise IT</h2>
+        {workAreas.map((area) => (
+          <div className="row" key={area.title}>
+            <h3>{area.title}</h3>
+            <div>
+              <p>{area.description}</p>
+              {area.link && (
+                <p>
+                  <RouteLink className="inline-link" to={area.link.to}>
+                    {area.link.label}
+                  </RouteLink>
+                </p>
               )}
             </div>
-
-            <table className="facts-table" role="presentation">
-              <tbody>
-                <tr>
-                  <th scope="row">Name</th>
-                  <td>Connor Swislow</td>
-                </tr>
-                <tr>
-                  <th scope="row">Age</th>
-                  <td>{currentAge}</td>
-                </tr>
-                <tr>
-                  <th scope="row">School</th>
-                  <td>Georgia State University</td>
-                </tr>
-                <tr>
-                  <th scope="row">Major</th>
-                  <td>B.S. in Computer Science</td>
-                </tr>
-                <tr>
-                  <th scope="row">Location</th>
-                  <td>Atlanta, Georgia</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-        </section>
-      </ErrorBoundary>
+        ))}
+      </Window>
 
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card timeline-card"
-            id="timeline"
-            message="The timeline section failed to load."
-            title="Timeline"
-          />
-        }
-        name="HomeTimeline"
-      >
-        <section className="retro-card timeline-card" id="timeline">
-          <h2>Timeline</h2>
-          <p className="section-note">
-            Skills and how I actually learned them.
-          </p>
-          <ol className="timeline-list">
-            {timeline.map((entry) => (
-              <li
-                className="timeline-item"
-                key={`${entry.period}-${entry.title}`}
-              >
-                <details className="timeline-details">
-                  <summary>
-                    <span className="timeline-period">{entry.period}</span>
-                    <h3>{entry.title}</h3>
-                  </summary>
-                  <div className="timeline-entry-body">
-                    <p className="timeline-context">{entry.context}</p>
-                    <p className="timeline-label">
-                      Skills + how I learned them
-                    </p>
-                    <ul className="timeline-skill-list">
+      <Window className="window-flush" id="projects" title="Projects">
+        <ProjectBrowser />
+      </Window>
+
+      <Window id="timeline" title="Timeline">
+        <ol className="timeline">
+          {newestFirst.map((entry) => {
+            const heading = (
+              <>
+                <span className="timeline-period">{entry.period}</span>
+                <h3>{entry.title}</h3>
+                <span className="timeline-context">{entry.context}</span>
+              </>
+            );
+
+            return (
+              <li key={`${entry.period}-${entry.title}`}>
+                {entry.timeline ? (
+                  <details>
+                    <summary className="timeline-head">{heading}</summary>
+                    <dl className="skills">
                       {entry.timeline.map((skill) => (
-                        <li
-                          key={`${entry.period}-${entry.title}-${skill.skill}`}
-                          className="timeline-skill-item"
-                        >
-                          <p className="timeline-skill-name">{skill.skill}</p>
-                          <p className="timeline-skill-detail">
-                            {skill.learnedBy}
-                          </p>
-                        </li>
+                        <div key={skill.skill}>
+                          <dt>{skill.skill}</dt>
+                          <dd>{skill.learnedBy}</dd>
+                        </div>
                       ))}
-                    </ul>
-                  </div>
-                </details>
+                    </dl>
+                  </details>
+                ) : (
+                  <div className="timeline-head">{heading}</div>
+                )}
               </li>
-            ))}
-          </ol>
-        </section>
-      </ErrorBoundary>
+            );
+          })}
+        </ol>
+      </Window>
 
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card"
-            id="projects"
-            message="The projects list failed to load."
-            title="Project Hangar"
-          />
-        }
-        name="HomeProjects"
-      >
-        <section className="retro-card" id="projects">
-          <h2>Project Hangar</h2>
-          <p className="section-note">Click any project to dig deeper.</p>
-          <div className="retro-table-wrap">
-            <table className="retro-data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Project</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Timeline</th>
-                  <th scope="col">Focus</th>
-                </tr>
-              </thead>
-              <tbody>
-                {projects.map((project) => (
-                  <tr className={`signal-${project.signal}`} key={project.slug}>
-                    <td>
-                      <RouteLink
-                        className="retro-link project-title-link"
-                        to={`/projects/${project.slug}`}
-                      >
-                        <strong>{project.title}</strong>
-                      </RouteLink>
-                    </td>
-                    <td>{project.status}</td>
-                    <td className="project-timeline-cell">
-                      {project.timeline}
-                    </td>
-                    <td>{project.tagline}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <Window id="education" title="Education">
+        {education.map((entry) => (
+          <div className="row" key={entry.school}>
+            <div>
+              <h3>{entry.school}</h3>
+              <p className="muted">
+                {entry.period}
+                {entry.location && <br />}
+                {entry.location}
+              </p>
+            </div>
+            <div>
+              <p>
+                <strong>{entry.program}</strong>
+              </p>
+              <p>{entry.details}</p>
+            </div>
           </div>
-        </section>
-      </ErrorBoundary>
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card"
-            id="education"
-            message="The education section failed to load."
-            title="Education"
-          />
-        }
-        name="HomeEducation"
-      >
-        <section className="retro-card" id="education">
-          <h2>Education</h2>
-          <div className="education-grid">
-            {education.map((entry) => (
-              <article
-                className="education-item"
-                key={`${entry.school}-${entry.program}`}
-              >
-                {/* <p className="education-tag">{entry.category}</p> */}
-                <h3>{entry.school}</h3>
-                <p className="education-period">{entry.period}</p>
-                {entry.location ? (
-                  <p className="education-location">{entry.location}</p>
-                ) : null}
-                <p className="education-program">{entry.program}</p>
-                <p>{entry.details}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      </ErrorBoundary>
+        ))}
+      </Window>
 
-      <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card"
-            id="guestbook"
-            message="The guestbook section failed to load."
-            title="Guestbook"
-          />
-        }
-        name="HomeGuestbook"
-      >
-        <section className="retro-card" id="guestbook">
-          <div className="guestbook-shell">
-            <h2>Guestbook</h2>
-            <p className="section-note">
-              Stored in your browser. Nothing sent anywhere.
-            </p>
-            <ul className="guestbook-list">
-              {guestbookList.map((entry, index) => (
-                <li key={`${entry.handle}-${entry.note}-${index}`}>
-                  <strong>{entry.handle}</strong>
-                  <span>{entry.note}</span>
-                </li>
-              ))}
-            </ul>
-            <form className="fake-form" onSubmit={handleGuestbookSubmit}>
-              <label>
-                Name
-                <input
-                  maxLength={32}
-                  onChange={(event) => setGuestHandle(event.target.value)}
-                  placeholder="@your_handle_99"
-                  type="text"
-                  value={guestHandle}
-                />
-              </label>
-              <label>
-                Message
-                <textarea
-                  maxLength={220}
-                  onChange={(event) => setGuestMessage(event.target.value)}
-                  placeholder="Sign the guestbook..."
-                  rows={3}
-                  value={guestMessage}
-                />
-              </label>
-              <button type="submit">Sign Guestbook</button>
-              <p className="section-note">{guestbookStatus}</p>
-            </form>
-          </div>
-        </section>
-      </ErrorBoundary>
+      <Window id="guestbook" title="Guestbook">
+        <Guestbook />
+      </Window>
 
-      {/* <ErrorBoundary
-        fallback={
-          <SectionFallback
-            className="retro-card link-outpost"
-            message="External links are unavailable right now."
-            title="Link Outpost"
-          />
-        }
-        name="HomeLinks"
-      >
-        <section className="retro-card link-outpost">
-          <h2>Link Outpost</h2>
-          <ul>
-            <li>
-              <a
-                href="https://www.spacejam.com/1996/cmp/sitemap.html"
-                rel="noreferrer noopener"
-                target="_blank"
-              >
-                Space Jam 1996 Site Map
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.cameronsworld.net/"
-                rel="noreferrer noopener"
-                target="_blank"
-              >
-                Cameron's World GeoCities Collage
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://wiki.archiveteam.org/index.php/GeoCities"
-                rel="noreferrer noopener"
-                target="_blank"
-              >
-                ArchiveTeam: GeoCities History
-              </a>
-            </li>
-          </ul>
-        </section>
-      </ErrorBoundary> */}
-    </RetroFrame>
+      <Window id="contact" title="Contact">
+        <p>Email is the best way to reach me.</p>
+        <div className="actions">
+          <a className="btn btn-primary" href={email}>
+            connorswislow@gmail.com
+          </a>
+          <ExternalLink className="btn" href={linkedIn}>
+            LinkedIn
+          </ExternalLink>
+          <ExternalLink className="btn" href={gitHub}>
+            GitHub
+          </ExternalLink>
+          <ExternalLink className="btn" href={instagram}>
+            Instagram
+          </ExternalLink>
+        </div>
+      </Window>
+    </Desktop>
   );
 }

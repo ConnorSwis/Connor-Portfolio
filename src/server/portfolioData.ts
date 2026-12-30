@@ -2,26 +2,90 @@ import type {
   EducationEntry,
   GuestbookEntry,
   Project,
-  ProjectSignal,
-  // SkillGroup,
   TimelineEntry,
 } from "../types/portfolio";
 
-export const signalLabels: Record<ProjectSignal, string> = {
-  cyan: "STABLE",
-  amber: "ACTIVE",
-  green: "EXPLORATION",
-  slate: "UNMAINTAINED",
-};
-
 export const projects: Project[] = [
+  {
+    slug: "home-lab-platform",
+    title: "Self-Hosted Home Lab Platform",
+    tagline:
+      "Raspberry Pi server with remote deployment, mesh networking, and public-facing services.",
+    status: "Operational",
+    timeline: "2024–Present",
+    summary:
+      "My personal server built on a Raspberry Pi, running Docker containers, reverse-proxied services, and a mesh VPN for remote access from anywhere.",
+    problem:
+      "I wanted to host projects without paying cloud providers. Building the infrastructure myself teaches you way more than any tutorial.",
+    architecture:
+      "Domain traffic goes through Cloudflare, then Nginx Proxy Manager routes requests to Docker containers managed via Portainer. A mesh VPN lets me deploy and manage things remotely.",
+    stack: [
+      "Cloudflare",
+      "Docker",
+      "Dynamic DNS",
+      "Linux",
+      "Nginx Proxy Manager",
+      "Portainer",
+      "Raspberry Pi",
+    ],
+    highlights: [
+      "Runs a complete container platform on a Raspberry Pi.",
+      "Routes domain traffic through Cloudflare and Nginx Proxy Manager.",
+      "Cloud storage, file transfer, and remote access all working.",
+      "Mesh VPN lets me manage everything from anywhere.",
+      "Hosts multiple live projects.",
+    ],
+    nextSteps: [
+      "Add monitoring and alerting.",
+      "Automate backups.",
+      "Expand capacity with more hardware.",
+    ],
+  },
+  {
+    slug: "pawheaven",
+    title: "PawHeaven",
+    tagline: "Pet adoption and shelter management, built for a class.",
+    status: "Class Project",
+    timeline: "Fall 2026",
+    summary:
+      "A public adoption site and a staff portal for an animal shelter. I built it as part of a team of five for CSC 4350 at Georgia State.",
+    problem:
+      "A shelter has to keep pet listings, adoption applications, visits, volunteers and donations in sync. The goal was one system that covers all of it for visitors and staff.",
+    architecture:
+      "The public site, the staff portal and the API are three separate Cloudflare Workers in one repository. Both sites go through the API, which handles sign-in and talks to a Supabase Postgres database.",
+    stack: [
+      "Astro",
+      "Cloudflare Workers",
+      "OpenRouter",
+      "PostgreSQL",
+      "React",
+      "Resend",
+      "Stripe",
+      "Supabase",
+      "Tailwind CSS",
+      "TypeScript",
+    ],
+    highlights: [
+      "Visitors can search pets, apply to adopt or foster, book visits and sign up for volunteer shifts.",
+      "Staff manage animals, applications, schedules and kennel space in their own portal.",
+      "Members, staff and superusers each have their own access, enforced by the API and by database row-level security.",
+      "A quiz uses AI to suggest pets, and photo matching helps people look for a lost one.",
+      "Every database change is a reviewed migration that gets replayed from scratch in CI.",
+    ],
+    nextSteps: [
+      "Track food, medicine and cleaning supplies.",
+      "Offer more than one way to pay for donations.",
+    ],
+    liveUrl: "https://pawheaven.online",
+    videoUrl: "https://pawheaven.online/demo",
+    repoUrl: "https://github.com/ConnorSwis/PawHeaven",
+  },
   {
     slug: "rumble-chat-intelligence",
     title: "Rumble Chat Intelligence Pipeline",
     tagline: "Scraping and analyzing livestream chat in real time.",
     status: "Active Development",
     timeline: "2025–Present",
-    signal: "amber",
     summary:
       "A pipeline that scrapes chat messages from livestreams, stores them in a database, and runs sentiment analysis to spot trends and track users over time.",
     extendedContent: {
@@ -211,11 +275,6 @@ React dashboard (MainDashboard + analytics/chart views)`,
       "Add topic clustering and toxicity detection.",
       "Let users explore chat patterns and trends.",
     ],
-    // demoImage: {
-    //   src: "/demos/rumble-frontend-demo.gif",
-    //   alt: "Rumble Chat Intelligence dashboard walkthrough",
-    //   caption: "Rumble chat monitor frontend demo.",
-    // },
     liveUrl: "https://rumble.connorswis.com",
   },
   {
@@ -224,7 +283,6 @@ React dashboard (MainDashboard + analytics/chart views)`,
     tagline: "Automatically tracking and mapping public social media activity.",
     status: "Active Development",
     timeline: "2025–Present",
-    signal: "amber",
     summary:
       "A system that scrapes public Instagram posts and account info, structures it into a Markdown knowledge base, and maps out geographic patterns and relationships between accounts.",
     problem:
@@ -251,8 +309,9 @@ React dashboard (MainDashboard + analytics/chart views)`,
       "Add sentiment and topic modeling.",
       "Build a web interface for exploring the data.",
     ],
-    demoImage: {
-      src: "/demos/social-media-intelligence-mapper-demo.gif",
+    demo: {
+      src: "/demos/social-media-intelligence-mapper-demo.mp4",
+      poster: "/demos/social-media-intelligence-mapper-demo.webp",
       alt: "Social Media Intelligence & Mapping System Demo",
       caption: "The social media intelligence dashboard.",
     },
@@ -264,7 +323,6 @@ React dashboard (MainDashboard + analytics/chart views)`,
     tagline: "Turn any city's map data into a stylized poster.",
     status: "Active Build",
     timeline: "2025",
-    signal: "cyan",
     summary:
       "A tool that pulls OpenStreetMap data for a location and renders it into a styled, print-quality poster.",
     problem:
@@ -285,9 +343,72 @@ React dashboard (MainDashboard + analytics/chart views)`,
     ],
     liveUrl: "https://maptoposter.connorswis.com",
     repoUrl: "https://github.com/ConnorSwis/maptoposter-docker",
-    demoImage: {
-      src: "/demos/map-to-poster-demo.gif",
+    demo: {
+      src: "/demos/map-to-poster-demo.mp4",
+      poster: "/demos/map-to-poster-demo.webp",
       alt: "MapToPoster Demo",
+    },
+  },
+  {
+    slug: "spreadsheet-sms-sender",
+    title: "Spreadsheet SMS Sender",
+    tagline:
+      "Send personalized texts to a list of contacts from a spreadsheet.",
+    status: "Deployed",
+    timeline: "2025",
+    summary:
+      "A web app that reads contacts from a spreadsheet and sends each person a personalized text message. Built for organizations running campaigns or reminders.",
+    problem: "Texting a big list of people one by one is slow and error-prone.",
+    architecture:
+      "Upload a spreadsheet, preview templated messages with per-row variables, then send through an SMS API.",
+    stack: ["Python", "FastAPI", "JavaScript", "HTML/CSS"],
+    highlights: [
+      "Parses CSV and Excel spreadsheets.",
+      "Message templates with per-row variables.",
+      "Preview before sending.",
+      "Hosted on my Raspberry Pi server.",
+    ],
+    nextSteps: [
+      "Schedule delayed sends.",
+      "Delivery status tracking and reporting.",
+    ],
+    repoUrl: "https://github.com/ConnorSwis/csv-to-sms",
+    liveUrl: "https://sms.connorswis.com",
+    demo: {
+      src: "/demos/csv-to-sms-demo.mp4",
+      poster: "/demos/csv-to-sms-demo.webp",
+      alt: "Spreadsheet SMS Sender Demo",
+    },
+  },
+  {
+    slug: "qr-code-generator",
+    title: "Client-Side QR Code Generator",
+    tagline:
+      "QR code generator that runs entirely in the browser, no server, no tracking.",
+    status: "Deployed",
+    timeline: "2025",
+    summary:
+      "A simple web app that generates QR codes completely client-side. Your data never leaves your browser.",
+    problem:
+      "QR code generators send your data to a server. That's unnecessary and a privacy risk for sensitive content.",
+    architecture:
+      "Everything runs in the browser. JavaScript encodes your input locally, renders the QR code to canvas, and lets you download it.",
+    stack: ["HTML", "CSS", "JavaScript", "Canvas API"],
+    highlights: [
+      "All processing happens in your browser. No server uploads.",
+      "Supports different content types and QR sizes.",
+      "Hosted on my Raspberry Pi server.",
+    ],
+    nextSteps: [
+      "Batch generate codes from a CSV file.",
+      "Custom styling and branding options.",
+    ],
+    liveUrl: "https://qr-code.connorswis.com",
+    repoUrl: "https://github.com/connorswis/qr-code-maker",
+    demo: {
+      src: "/demos/qr-code-maker-demo.mp4",
+      poster: "/demos/qr-code-maker-demo.webp",
+      alt: "QR Code Generator Demo",
     },
   },
   {
@@ -297,7 +418,6 @@ React dashboard (MainDashboard + analytics/chart views)`,
       "Dockerized setup for automatically downloading, organizing, and streaming media.",
     status: "Operational",
     timeline: "2024–Present",
-    signal: "cyan",
     summary:
       "A self-hosted media server running in Docker that automatically finds, downloads, organizes, and streams movies, TV shows, and music across my home network.",
     problem:
@@ -329,49 +449,12 @@ React dashboard (MainDashboard + analytics/chart views)`,
     ],
   },
   {
-    slug: "home-lab-platform",
-    title: "Self-Hosted Home Lab Platform",
-    tagline:
-      "Raspberry Pi server with remote deployment, mesh networking, and public-facing services.",
-    status: "Operational",
-    timeline: "2024–Present",
-    signal: "cyan",
-    summary:
-      "My personal server built on a Raspberry Pi, running Docker containers, reverse-proxied services, and a mesh VPN for remote access from anywhere.",
-    problem:
-      "I wanted to host projects without paying cloud providers. Building the infrastructure myself teaches you way more than any tutorial.",
-    architecture:
-      "Domain traffic goes through Cloudflare, then Nginx Proxy Manager routes requests to Docker containers managed via Portainer. A mesh VPN lets me deploy and manage things remotely.",
-    stack: [
-      "Cloudflare",
-      "Docker",
-      "Dynamic DNS",
-      "Linux",
-      "Nginx Proxy Manager",
-      "Portainer",
-      "Raspberry Pi",
-    ],
-    highlights: [
-      "Runs a complete container platform on a Raspberry Pi.",
-      "Routes domain traffic through Cloudflare and Nginx Proxy Manager.",
-      "Cloud storage, file transfer, and remote access all working.",
-      "Mesh VPN lets me manage everything from anywhere.",
-      "Hosts multiple live projects.",
-    ],
-    nextSteps: [
-      "Add monitoring and alerting.",
-      "Automate backups.",
-      "Expand capacity with more hardware.",
-    ],
-  },
-  {
     slug: "discord-casino-bot",
     title: "Discord Casino Bot",
     tagline:
       "A Discord casino bot with blackjack, slots, and a shared virtual currency system.",
     status: "Stable/Archived",
     timeline: "2019–2020",
-    signal: "cyan",
     summary:
       "A Python Discord bot that lets users play blackjack, high card, slots, coin flip, and dice. It stores balances in SQLite and renders game images for blackjack and slots.",
     problem:
@@ -388,136 +471,13 @@ React dashboard (MainDashboard + analytics/chart views)`,
     nextSteps: ["Archived. No further development."],
     repoUrl: "https://github.com/ConnorSwis/casino-bot",
     liveUrl: "https://casino-bot.connorswis.com",
-    demoImage: {
-      src: "/demos/discord-casino-bot-demo.gif",
+    demo: {
+      src: "/demos/discord-casino-bot-demo.mp4",
+      poster: "/demos/discord-casino-bot-demo.webp",
       alt: "Discord Casino Bot Demo",
     },
   },
-  {
-    slug: "qr-code-generator",
-    title: "Client-Side QR Code Generator",
-    tagline:
-      "QR code generator that runs entirely in the browser, no server, no tracking.",
-    status: "Deployed",
-    timeline: "2025",
-    signal: "cyan",
-    summary:
-      "A simple web app that generates QR codes completely client-side. Your data never leaves your browser.",
-    problem:
-      "QR code generators send your data to a server. That's unnecessary and a privacy risk for sensitive content.",
-    architecture:
-      "Everything runs in the browser. JavaScript encodes your input locally, renders the QR code to canvas, and lets you download it.",
-    stack: ["HTML", "CSS", "JavaScript", "Canvas API"],
-    highlights: [
-      "All processing happens in your browser. No server uploads.",
-      "Supports different content types and QR sizes.",
-      "Hosted on my Raspberry Pi server.",
-    ],
-    nextSteps: [
-      "Batch generate codes from a CSV file.",
-      "Custom styling and branding options.",
-    ],
-    liveUrl: "https://qr-code.connorswis.com",
-    repoUrl: "https://github.com/connorswis/qr-code-maker",
-    demoImage: {
-      src: "/demos/qr-code-maker-demo.gif",
-      alt: "QR Code Generator Demo",
-    },
-  },
-  {
-    slug: "spreadsheet-sms-sender",
-    title: "Spreadsheet SMS Sender",
-    tagline:
-      "Send personalized texts to a list of contacts from a spreadsheet.",
-    status: "Deployed",
-    timeline: "2025",
-    signal: "cyan",
-    summary:
-      "A web app that reads contacts from a spreadsheet and sends each person a personalized text message. Built for organizations running campaigns or reminders.",
-    problem: "Texting a big list of people one by one is slow and error-prone.",
-    architecture:
-      "Upload a spreadsheet, preview templated messages with per-row variables, then send through an SMS API.",
-    stack: ["Python", "FastAPI", "JavaScript", "HTML/CSS"],
-    highlights: [
-      "Parses CSV and Excel spreadsheets.",
-      "Message templates with per-row variables.",
-      "Preview before sending.",
-      "Hosted on my Raspberry Pi server.",
-    ],
-    nextSteps: [
-      "Schedule delayed sends.",
-      "Delivery status tracking and reporting.",
-    ],
-    repoUrl: "https://github.com/ConnorSwis/csv-to-sms",
-    liveUrl: "https://sms.connorswis.com",
-    demoImage: {
-      src: "/demos/csv-to-sms-demo.gif",
-      alt: "Spreadsheet SMS Sender Demo",
-    },
-  },
 ];
-
-// export const skillGroups: SkillGroup[] = [
-//   {
-//     title: "Core Languages",
-//     skills: ["Bash", "JavaScript", "Python", "SQL", "TypeScript"],
-//   },
-//   {
-//     title: "Frontend + Web",
-//     skills: [
-//       "Accessibility",
-//       "HTML/CSS",
-//       "React",
-//       "ShadCN UI",
-//       "Tailwind CSS",
-//       "Vite",
-//     ],
-//   },
-//   {
-//     title: "Backend + Infrastructure",
-//     skills: [
-//       "Bun",
-//       "Cloudflare",
-//       "Docker",
-//       "FastAPI",
-//       "Nginx",
-//       "Node.js",
-//       "PostgreSQL",
-//       "Redis",
-//     ],
-//   },
-//   {
-//     title: "Data + Automation",
-//     skills: [
-//       "Async pipelines",
-//       "Data visualization",
-//       "Geospatial analysis",
-//       "Playwright",
-//       "Queue-based systems",
-//       "Selenium",
-//       "Sentiment analysis",
-//       "Web scraping",
-//     ],
-//   },
-// ];
-
-// My name is Connor Swislow. I'm a student at Georgia State University studying Mathematics with a concentration in Computer Science.
-
-// I got into scam-baiting in middle school. The idea was simple: call tech support scams and let them connect to a VM instead of a real computer, wasting their time so they couldn't target vulnerable people. That meant learning virtual machines, operating systems, and a lot about how these schemes work. I also got curious about hacking, so I set up Kali Linux and taught myself Metasploit, NetCat, and basic penetration testing tools. Nothing serious—just exploring in a sandbox.
-
-// I picked up a Raspberry Pi and started playing with networking. SSH, FTP, port forwarding. Got my feet wet with actual systems instead of just reading about them.
-
-// Freshman year of high school I started programming in Python. Mostly Discord bots and APIs. One project that stuck: a casino bot with hand-drawn slot machine and blackjack graphics, rendered programmatically. Got 75 stars on GitHub, which felt huge at the time.
-
-// After that I branched into full-stack work. FastAPI for the backend, HTML/CSS/JavaScript for the frontend. Picked up HTMX too. Sophomore year I took AP Computer Science A and scored a 5. I liked security enough to ask my teacher if we could do a dedicated class on it. He agreed, so junior year I took Cybersecurity and Networking, learned Cisco Packet Tracer and how to think about threats.
-
-// That same year I got contracted to reorganize a nonprofit's website. They used WordPress, MailChimp, and GoDaddy. Spent a month restructuring everything and improving their SEO.
-
-// Junior year I also started exploring microservices and Docker. Learned React, which meant learning TypeScript. Tried out Remix, Next.js, Vite, and Bun. Got curious about serverless, edge computing, service workers. The JavaScript ecosystem was moving fast and I wanted to see what stuck.
-
-// Before senior year I worked at In The City Camps as a woodworking specialist. Got good at measuring, hammering, sawing with kids ages 6-14. But I also ended up fixing tech problems for camp leadership, and they promoted me to manage all the camp technology. Handled audio/video equipment, digital records, staff badge production, vendor communication, and finding ways to cut costs.
-
-// For the last couple years I've been building a home lab. Bought a domain, routed it through Cloudflare. Set up Docker, Portainer, and Nginx Proxy Manager on a Raspberry Pi so I could deploy services from anywhere. Added cloud storage, peer-to-peer file transfer, remote access, a mesh VPN, dynamic DNS. Built and deployed a bunch of projects: a client-side QR code generator, SMS sender for spreadsheets, a map poster generator, stream sentiment tracker, and a social media intelligence tool.
 
 export const timeline: TimelineEntry[] = [
   {
@@ -741,24 +701,6 @@ export const timeline: TimelineEntry[] = [
       },
     ],
   },
-  // {
-  //   period: "2023-Present",
-  //   title: "Georgia State University",
-  //   context:
-  //     "I am pursuing Mathematics with a Computer Science concentration while working on software projects.",
-  //   timeline: [
-  //     {
-  //       skill: "Long-horizon project execution",
-  //       learnedBy:
-  //         "Built and maintained multi-year projects across automation and data systems.",
-  //     },
-  //     {
-  //       skill: "Mathematical rigor",
-  //       learnedBy:
-  //         "Applied formal reasoning to data structures, algorithms, and systems work.",
-  //     },
-  //   ],
-  // },
   {
     period: "2024-Present",
     title: "Home Lab Infrastructure and Deployed Systems",
@@ -781,6 +723,12 @@ export const timeline: TimelineEntry[] = [
           "Set up Docker, Portainer, and Nginx Proxy Manager on a Pi to deploy and manage services remotely.",
       },
     ],
+  },
+  {
+    period: "Now",
+    title: "Enterprise IT",
+    context:
+      "I work in enterprise IT across identity and Microsoft 365, networking and security, and servers, cloud and automation.",
   },
 ];
 

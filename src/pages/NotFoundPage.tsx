@@ -1,23 +1,19 @@
-import { RetroFrame } from "../components/RetroFrame";
+import { Desktop } from "../components/Desktop";
 import { RouteLink } from "../components/RouteLink";
+import { Window } from "../components/Window";
 
-type NotFoundPageProps = {
-  visitorCount: number;
-};
-
-export function NotFoundPage({ visitorCount }: NotFoundPageProps) {
+export function NotFoundPage() {
   return (
-    <RetroFrame
-      tickerText="404 ERROR :: PAGE NOT FOUND :: RETURN TO HOMEPAGE"
-      visitorCount={visitorCount}
-    >
-      <section className="retro-card not-found-card">
-        <h1>404: Page Not Found</h1>
-        <p>The route does not match an existing project page.</p>
-        <RouteLink className="retro-link" to="/">
-          Return to portfolio home
-        </RouteLink>
-      </section>
-    </RetroFrame>
+    <Desktop>
+      <Window title="Not found" titleAs="span">
+        <h1>404: Page not found</h1>
+        <p>There is no project at this address.</p>
+        <div className="actions">
+          <RouteLink className="btn btn-primary" to="/">
+            Back to the home page
+          </RouteLink>
+        </div>
+      </Window>
+    </Desktop>
   );
 }

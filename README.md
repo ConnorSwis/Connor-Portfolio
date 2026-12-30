@@ -1,27 +1,20 @@
-# React + TypeScript + Vite
+# Connor Swislow portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal site styled as a late-90s desktop. React, TypeScript and Vite, deployed to Cloudflare Workers.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-   parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-   },
+```sh
+bun install
+bun run dev      # local dev server
+bun run build    # type check and build
+bun run lint
+bun run preview  # build and serve with wrangler
+bun run deploy   # build and deploy to Cloudflare
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+## Where content lives
+
+- `src/server/portfolioData.ts`: projects, timeline, education and seed guestbook entries
+- `src/pages/HomePage.tsx`: intro, enterprise IT areas and contact links
+- `public/demos/`: demo videos (mp4) and their posters (webp)

@@ -6,41 +6,36 @@ const STORAGE_KEY = "portfolio-latest-commit-date-v1";
 
 let latestCommitDatePromise: Promise<string | null> | null = null;
 
-const formatCommitDate = (isoDate: string): string => {
-  const date = new Date(isoDate);
+const formatCommitDate = (isoDate: string | null): string | null => {
+  const date = new Date(isoDate ?? "");
 
-  const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "America/New_York",
-    year: "numeric",
-  });
-
-  const timeFormatter = new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    hour12: true,
-    minute: "2-digit",
-    timeZone: "America/New_York",
-    timeZoneName: "short",
-  });
-
-  return `${dateFormatter.format(date).split("/").join("-")} at ${timeFormatter.format(date)}`;
-};
-
-const readCachedCommitDate = (): string | null => {
-  if (typeof window === "undefined") {
+  if (Number.isNaN(date.getTime())) {
     return null;
   }
 
-  return window.localStorage.getItem(STORAGE_KEY);
+  return new Intl.DateTimeFormat("en-US", {
+    day: "numeric",
+    month: "long",
+    timeZone: "America/New_York",
+    year: "numeric",
+  }).format(date);
+};
+
+// localStorage can throw (private mode, blocked storage), so guard both ways.
+const readCachedCommitDate = (): string | null => {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
 };
 
 const persistCommitDate = (isoDate: string): void => {
-  if (typeof window === "undefined") {
-    return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, isoDate);
+  } catch {
+    // Caching is optional.
   }
-
-  window.localStorage.setItem(STORAGE_KEY, isoDate);
 };
 
 const fetchLatestCommitDate = async (): Promise<string | null> => {
@@ -69,13 +64,10 @@ const fetchLatestCommitDate = async (): Promise<string | null> => {
   return latestCommitDatePromise;
 };
 
-export const useLatestCommitDate = (): string => {
-  const [commitDateText, setCommitDateText] = useState<string>(() => {
-    const cachedCommitDate = readCachedCommitDate();
-    return cachedCommitDate
-      ? formatCommitDate(cachedCommitDate)
-      : "loading latest GitHub commit";
-  });
+export const useLatestCommitDate = (): string | null => {
+  const [commitDateText, setCommitDateText] = useState<string | null>(() =>
+    formatCommitDate(readCachedCommitDate()),
+  );
 
   useEffect(() => {
     let isActive = true;
